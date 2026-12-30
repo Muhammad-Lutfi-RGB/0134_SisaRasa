@@ -13,9 +13,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sisarasa.app.R
 import com.sisarasa.app.ui.theme.HerbGreenContainer
 import com.sisarasa.app.ui.theme.HerbGreenDark
 import com.sisarasa.app.ui.viewmodel.ProfileViewModel
@@ -55,10 +57,13 @@ fun ProfileScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("Profil Akun") },
+                title = { Text(stringResource(R.string.profile_topbar)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back)
+                        )
                     }
                 }
             )
@@ -72,7 +77,6 @@ fun ProfileScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Header Akun
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -114,7 +118,10 @@ fun ProfileScreen(
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(
-                                text = "ROLE: ${(user?.role ?: "user").uppercase()}",
+                                text = stringResource(
+                                    R.string.profile_role_badge,
+                                    (user?.role ?: "user").uppercase()
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = HerbGreenDark,
@@ -125,7 +132,6 @@ fun ProfileScreen(
                 }
             }
 
-            // Form Edit Profil
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -136,21 +142,21 @@ fun ProfileScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Edit Profil",
+                        text = stringResource(R.string.profile_edit_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     OutlinedTextField(
                         value = nama,
                         onValueChange = { nama = it },
-                        label = { Text("Nama Lengkap") },
+                        label = { Text(stringResource(R.string.label_full_name)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = bio,
                         onValueChange = { bio = it },
-                        label = { Text("Bio Singkat") },
+                        label = { Text(stringResource(R.string.label_bio)) },
                         minLines = 2,
                         maxLines = 4,
                         modifier = Modifier.fillMaxWidth()
@@ -160,12 +166,16 @@ fun ProfileScreen(
                         enabled = !viewModel.isSaving,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (viewModel.isSaving) "Menyimpan..." else "Simpan Perubahan")
+                        Text(
+                            stringResource(
+                                if (viewModel.isSaving) R.string.action_saving
+                                else R.string.action_save_changes
+                            )
+                        )
                     }
                 }
             }
 
-            // Khusus Admin: Daftar User
             if (user?.role == "admin") {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -182,7 +192,7 @@ fun ProfileScreen(
                         ) {
                             Icon(Icons.Default.People, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Text(
-                                text = "Pengguna Terdaftar (${viewModel.allUsers.size})",
+                                text = stringResource(R.string.profile_registered_users, viewModel.allUsers.size),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -217,7 +227,7 @@ fun ProfileScreen(
             ) {
                 Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Keluar (Logout)")
+                Text(stringResource(R.string.action_logout))
             }
         }
     }
@@ -225,8 +235,8 @@ fun ProfileScreen(
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text("Keluar dari Akun?") },
-            text = { Text("Sesi login saat ini akan dihapus dan kamu akan kembali ke halaman Masuk.") },
+            title = { Text(stringResource(R.string.dialog_logout_title)) },
+            text = { Text(stringResource(R.string.dialog_logout_msg)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -235,11 +245,13 @@ fun ProfileScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Keluar")
+                    Text(stringResource(R.string.action_confirm_logout))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showLogoutDialog = false }) { Text("Batal") }
+                TextButton(onClick = { showLogoutDialog = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             }
         )
     }
