@@ -13,6 +13,10 @@ object PenyediaViewModel {
         initializer { MyResepViewModel(sisarasaApplication().container.repository) }
         initializer { ResepDetailViewModel(sisarasaApplication().container.repository) }
         initializer { ResepFormViewModel(sisarasaApplication().container.repository) }
+        initializer { KoleksiViewModel(sisarasaApplication().container.repository) }
+        initializer { MealPlanViewModel(sisarasaApplication().container.repository) }
+        initializer { AdminViewModel(sisarasaApplication().container.repository) }
+        initializer { ProfileViewModel(sisarasaApplication().container.repository) }
     }
 }
 
