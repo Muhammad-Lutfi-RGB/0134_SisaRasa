@@ -20,12 +20,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.sisarasa.app.R
 import com.sisarasa.app.data.model.ResepDto
 import com.sisarasa.app.ui.components.EmptyStateView
 import com.sisarasa.app.ui.components.ErrorStateView
@@ -60,29 +62,28 @@ fun AdminModerasiScreen(
         }
     }
 
+    val allLabel = stringResource(R.string.filter_all)
     val statusFilters = listOf(
         "PENDING" to "PENDING",
         "APPROVED" to "APPROVED",
         "REJECTED" to "REJECTED",
         "PRIVATE" to "PRIVATE",
-        null to "Semua"
+        null to allLabel
     )
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Ringkasan Statistik
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            StatTile("User", viewModel.stats.totalUsers.toString(), MaterialTheme.colorScheme.surfaceVariant, SlateText, Modifier.weight(1f))
-            StatTile("Pending", viewModel.stats.resep.pendingCount.toString(), PendingContainer, PendingBlue, Modifier.weight(1f))
-            StatTile("Approved", viewModel.stats.resep.approvedCount.toString(), HerbGreenContainer, HerbGreenDark, Modifier.weight(1f))
-            StatTile("Rejected", viewModel.stats.resep.rejectedCount.toString(), DangerContainer, DangerRed, Modifier.weight(1f))
+            StatTile(stringResource(R.string.stat_user), viewModel.stats.totalUsers.toString(), MaterialTheme.colorScheme.surfaceVariant, SlateText, Modifier.weight(1f))
+            StatTile(stringResource(R.string.stat_pending), viewModel.stats.resep.pendingCount.toString(), PendingContainer, PendingBlue, Modifier.weight(1f))
+            StatTile(stringResource(R.string.stat_approved), viewModel.stats.resep.approvedCount.toString(), HerbGreenContainer, HerbGreenDark, Modifier.weight(1f))
+            StatTile(stringResource(R.string.stat_rejected), viewModel.stats.resep.rejectedCount.toString(), DangerContainer, DangerRed, Modifier.weight(1f))
         }
 
-        // Cari resep / penulis
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -92,7 +93,7 @@ fun AdminModerasiScreen(
             OutlinedTextField(
                 value = viewModel.searchQuery,
                 onValueChange = { viewModel.onSearchQueryChange(it) },
-                placeholder = { Text("Cari judul / penulis...") },
+                placeholder = { Text(stringResource(R.string.admin_search_placeholder)) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
@@ -102,7 +103,7 @@ fun AdminModerasiScreen(
                             viewModel.onSearchQueryChange("")
                             viewModel.loadResep(query = "")
                         }) {
-                            Icon(Icons.Default.Close, contentDescription = "Reset")
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_reset_search))
                         }
                     }
                 },
@@ -114,7 +115,7 @@ fun AdminModerasiScreen(
                 onClick = { viewModel.loadAll() },
                 modifier = Modifier.size(54.dp)
             ) {
-                Icon(Icons.Default.Refresh, contentDescription = "Muat ulang")
+                Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.action_refresh))
             }
         }
 
@@ -136,19 +137,19 @@ fun AdminModerasiScreen(
 
         when {
             viewModel.isLoading && viewModel.resepList.isEmpty() -> {
-                LoadingView("Memuat antrean moderasi...")
+                LoadingView(stringResource(R.string.admin_loading))
             }
             viewModel.errorMessage != null && viewModel.resepList.isEmpty() -> {
                 ErrorStateView(
-                    message = viewModel.errorMessage ?: "Gagal memuat data.",
+                    message = viewModel.errorMessage ?: stringResource(R.string.error_load_default),
                     onRetry = { viewModel.loadAll() }
                 )
             }
             viewModel.resepList.isEmpty() -> {
                 EmptyStateView(
                     icon = Icons.Default.AdminPanelSettings,
-                    title = "Antrean kosong",
-                    subtitle = "Belum ada resep pada filter status ini."
+                    title = stringResource(R.string.admin_empty_title),
+                    subtitle = stringResource(R.string.admin_empty_subtitle)
                 )
             }
             else -> {
@@ -174,7 +175,7 @@ fun AdminModerasiScreen(
                                 ) {
                                     Icon(Icons.Default.Cancel, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Tolak")
+                                    Text(stringResource(R.string.action_reject))
                                 }
                                 TextButton(
                                     onClick = { targetModerasi = resep to "APPROVED" },
@@ -182,7 +183,7 @@ fun AdminModerasiScreen(
                                 ) {
                                     Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Setujui")
+                                    Text(stringResource(R.string.action_approve))
                                 }
                             }
                         }
@@ -194,23 +195,37 @@ fun AdminModerasiScreen(
 
     targetModerasi?.let { (resep, targetStatus) ->
         val isReject = targetStatus == "REJECTED"
+        val defaultApproveNote = stringResource(R.string.admin_default_approve_note)
         var catatan by remember(resep.id, targetStatus) {
-            mutableStateOf(if (isReject) "" else "Layak tayang dan langkah jelas.")
+            mutableStateOf(if (isReject) "" else defaultApproveNote)
         }
 
         AlertDialog(
             onDismissRequest = { targetModerasi = null },
-            title = { Text(if (isReject) "Tolak Resep" else "Setujui Resep") },
+            title = {
+                Text(
+                    stringResource(
+                        if (isReject) R.string.dialog_reject_title else R.string.dialog_approve_title
+                    )
+                )
+            },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "\"${resep.judul}\" oleh ${resep.penulis ?: "-"}",
+                        text = "\"${resep.judul}\" ${stringResource(R.string.label_author, resep.penulis ?: "-")}",
                         fontWeight = FontWeight.SemiBold
                     )
                     OutlinedTextField(
                         value = catatan,
                         onValueChange = { catatan = it },
-                        label = { Text(if (isReject) "Alasan penolakan (wajib)" else "Catatan moderasi (opsional)") },
+                        label = {
+                            Text(
+                                stringResource(
+                                    if (isReject) R.string.label_reject_reason
+                                    else R.string.label_moderation_note_optional
+                                )
+                            )
+                        },
                         minLines = 2,
                         maxLines = 4,
                         modifier = Modifier.fillMaxWidth()
@@ -229,11 +244,17 @@ fun AdminModerasiScreen(
                         containerColor = if (isReject) MaterialTheme.colorScheme.error else HerbGreen
                     )
                 ) {
-                    Text(if (isReject) "Tolak" else "Setujui")
+                    Text(
+                        stringResource(
+                            if (isReject) R.string.action_reject else R.string.action_approve
+                        )
+                    )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { targetModerasi = null }) { Text("Batal") }
+                TextButton(onClick = { targetModerasi = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             }
         )
     }
