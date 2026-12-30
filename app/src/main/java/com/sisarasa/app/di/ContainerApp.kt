@@ -23,7 +23,7 @@ class ContainerApp(context: Context) : AppContainer {
     companion object {
         // 10.0.2.2 mengarah ke localhost komputer dari Emulator Android
         // Jika pakai HP fisik satu Wi-Fi, ganti ke http://IPv4-laptop:3000/api/
-        private const val BASE_URL = "http://10.0.2.2:3000/api/"
+        private const val BASE_URL = "http://127.0.0.1:3000/api/"
     }
 
     override val tokenManager: TokenManager = TokenManager(context.applicationContext)
