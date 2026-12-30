@@ -36,6 +36,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.sisarasa.app.R
 import com.sisarasa.app.data.model.MealPlanDto
+import com.sisarasa.app.ui.components.ConfirmDeleteDialog
 import com.sisarasa.app.ui.components.EmptyStateView
 import com.sisarasa.app.ui.components.ErrorStateView
 import com.sisarasa.app.ui.components.LoadingView
@@ -437,35 +438,19 @@ fun MealPlanScreen(
     }
 
     deletingPlan?.let { target ->
-        AlertDialog(
-            onDismissRequest = { deletingPlan = null },
-            title = { Text(stringResource(R.string.dialog_delete_mealplan_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.dialog_delete_mealplan_msg,
-                        target.judulResep,
-                        target.tanggalMasak,
-                        target.waktuMakan
-                    )
-                )
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.dialog_delete_mealplan_title),
+            message = stringResource(
+                R.string.dialog_delete_mealplan_msg,
+                target.judulResep,
+                target.tanggalMasak,
+                target.waktuMakan
+            ),
+            onConfirm = {
+                deletingPlan = null
+                viewModel.deleteMealPlan(target.id)
             },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        deletingPlan = null
-                        viewModel.deleteMealPlan(target.id)
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) {
-                    Text(stringResource(R.string.action_delete))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { deletingPlan = null }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            }
+            onDismiss = { deletingPlan = null }
         )
     }
 
