@@ -13,11 +13,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.sisarasa.app.R
 import com.sisarasa.app.ui.viewmodel.AuthViewModel
 
 @Composable
@@ -60,13 +62,13 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "SisaRasa",
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
-                text = "Olah sisa bahan dapur jadi menu harian",
+                text = stringResource(R.string.app_tagline),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -84,7 +86,7 @@ fun LoginScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Masuk ke Akun",
+                        text = stringResource(R.string.login_title),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -92,7 +94,7 @@ fun LoginScreen(
                     OutlinedTextField(
                         value = email,
                         onValueChange = { email = it; viewModel.clearError() },
-                        label = { Text("Email") },
+                        label = { Text(stringResource(R.string.label_email)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         modifier = Modifier.fillMaxWidth()
@@ -101,14 +103,14 @@ fun LoginScreen(
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it; viewModel.clearError() },
-                        label = { Text("Password") },
+                        label = { Text(stringResource(R.string.label_password)) },
                         singleLine = true,
                         visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { showPassword = !showPassword }) {
                                 Icon(
                                     imageVector = if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                    contentDescription = "Tampilkan password"
+                                    contentDescription = stringResource(R.string.cd_toggle_password)
                                 )
                             }
                         },
@@ -138,7 +140,7 @@ fun LoginScreen(
                                 strokeWidth = 2.dp
                             )
                         } else {
-                            Text("Masuk")
+                            Text(stringResource(R.string.action_login))
                         }
                     }
 
@@ -146,14 +148,14 @@ fun LoginScreen(
                         onClick = onNavigateToRegister,
                         modifier = Modifier.align(Alignment.CenterHorizontally)
                     ) {
-                        Text("Belum punya akun? Daftar sekarang")
+                        Text(stringResource(R.string.login_to_register))
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Akun uji: budi@sisarasa.local / admin@sisarasa.local",
+                text = stringResource(R.string.login_demo_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
