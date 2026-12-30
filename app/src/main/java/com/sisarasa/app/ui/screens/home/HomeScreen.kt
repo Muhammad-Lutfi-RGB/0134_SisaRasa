@@ -14,11 +14,13 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.sisarasa.app.R
 import com.sisarasa.app.ui.components.EmptyStateView
 import com.sisarasa.app.ui.components.ErrorStateView
 import com.sisarasa.app.ui.components.LoadingView
@@ -59,7 +61,7 @@ fun HomeScreen(
             OutlinedTextField(
                 value = viewModel.searchQuery,
                 onValueChange = { viewModel.onSearchQueryChange(it) },
-                placeholder = { Text("Cari judul atau bahan sisa...") },
+                placeholder = { Text(stringResource(R.string.home_search_placeholder)) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
@@ -69,7 +71,10 @@ fun HomeScreen(
                             viewModel.onSearchQueryChange("")
                             viewModel.loadResep("")
                         }) {
-                            Icon(Icons.Default.Close, contentDescription = "Hapus pencarian")
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = stringResource(R.string.cd_clear_search)
+                            )
                         }
                     }
                 },
@@ -81,25 +86,28 @@ fun HomeScreen(
                 onClick = { viewModel.loadResep() },
                 modifier = Modifier.size(54.dp)
             ) {
-                Icon(Icons.Default.Refresh, contentDescription = "Muat ulang")
+                Icon(
+                    Icons.Default.Refresh,
+                    contentDescription = stringResource(R.string.action_refresh)
+                )
             }
         }
 
         when {
             viewModel.isLoading && viewModel.resepList.isEmpty() -> {
-                LoadingView("Mencari resep komunitas...")
+                LoadingView(stringResource(R.string.home_loading))
             }
             viewModel.errorMessage != null && viewModel.resepList.isEmpty() -> {
                 ErrorStateView(
-                    message = viewModel.errorMessage ?: "Gagal memuat data.",
+                    message = viewModel.errorMessage ?: stringResource(R.string.error_load_default),
                     onRetry = { viewModel.loadResep() }
                 )
             }
             viewModel.resepList.isEmpty() -> {
                 EmptyStateView(
                     icon = Icons.Default.Kitchen,
-                    title = "Belum ada resep cocok",
-                    subtitle = "Coba kata kunci bahan lain atau reset pencarian."
+                    title = stringResource(R.string.home_empty_title),
+                    subtitle = stringResource(R.string.home_empty_subtitle)
                 )
             }
             else -> {
