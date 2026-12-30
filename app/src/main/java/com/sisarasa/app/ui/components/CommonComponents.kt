@@ -15,10 +15,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.sisarasa.app.R
 import com.sisarasa.app.data.model.ResepDto
 import com.sisarasa.app.ui.theme.*
 
@@ -46,7 +48,7 @@ fun StatusBadge(status: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun LoadingView(message: String = "Memuat data...") {
+fun LoadingView(message: String? = null) {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -55,7 +57,7 @@ fun LoadingView(message: String = "Memuat data...") {
             CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = message,
+                text = message ?: stringResource(R.string.loading_default),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -87,7 +89,7 @@ fun ErrorStateView(message: String, onRetry: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(16.dp))
             Button(onClick = onRetry) {
-                Text("Coba Lagi")
+                Text(stringResource(R.string.action_retry))
             }
         }
     }
@@ -179,9 +181,9 @@ fun ResepCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (!resep.penulis.isNullOrBlank()) {
+                    resep.penulis?.takeIf { it.isNotBlank() }?.let { penulis ->
                         Text(
-                            text = "oleh ${resep.penulis}",
+                            text = stringResource(R.string.label_author, penulis),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -191,7 +193,7 @@ fun ResepCard(
                     IconButton(onClick = onToggleBookmark) {
                         Icon(
                             imageVector = if (resep.isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                            contentDescription = "Bookmark resep",
+                            contentDescription = stringResource(R.string.cd_bookmark_recipe),
                             tint = if (resep.isBookmarked) WarmAmber else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -214,7 +216,7 @@ fun ResepCard(
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
-                        text = "Bahan: $previewBahan",
+                        text = stringResource(R.string.label_ingredients_preview, previewBahan),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -238,7 +240,7 @@ fun ResepCard(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "${resep.waktuMasakMenit} mnt",
+                        text = stringResource(R.string.label_minutes_short, resep.waktuMasakMenit),
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -251,25 +253,27 @@ fun ResepCard(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "${resep.porsi} porsi",
+                        text = stringResource(R.string.label_portions, resep.porsi),
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
             }
 
-            if (showModerationNote && !resep.catatanModerasi.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(10.dp))
-                Surface(
-                    color = if (resep.statusPublikasi == "REJECTED") DangerContainer else HerbGreenContainer,
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "Catatan Admin: ${resep.catatanModerasi}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (resep.statusPublikasi == "REJECTED") DangerRed else HerbGreenDark,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                    )
+            if (showModerationNote) {
+                resep.catatanModerasi?.takeIf { it.isNotBlank() }?.let { note ->
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Surface(
+                        color = if (resep.statusPublikasi == "REJECTED") DangerContainer else HerbGreenContainer,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = stringResource(R.string.label_admin_note, note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (resep.statusPublikasi == "REJECTED") DangerRed else HerbGreenDark,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
                 }
             }
         }
