@@ -6,18 +6,20 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.sisarasa.app.R
 import com.sisarasa.app.data.model.ResepDto
 import com.sisarasa.app.ui.components.EmptyStateView
 import com.sisarasa.app.ui.components.ErrorStateView
@@ -54,8 +56,9 @@ fun MyResepScreen(
         }
     }
 
+    val allLabel = stringResource(R.string.filter_all)
     val statusFilters = listOf(
-        null to "Semua",
+        null to allLabel,
         "PRIVATE" to "PRIVATE",
         "PENDING" to "PENDING",
         "APPROVED" to "APPROVED",
@@ -82,20 +85,20 @@ fun MyResepScreen(
 
             when {
                 viewModel.isLoading && viewModel.resepList.isEmpty() -> {
-                    LoadingView("Memuat resep milikmu...")
+                    LoadingView(stringResource(R.string.my_resep_loading))
                 }
                 viewModel.errorMessage != null && viewModel.resepList.isEmpty() -> {
                     ErrorStateView(
-                        message = viewModel.errorMessage ?: "Gagal memuat data.",
+                        message = viewModel.errorMessage ?: stringResource(R.string.error_load_default),
                         onRetry = { viewModel.loadMyResep() }
                     )
                 }
                 viewModel.resepList.isEmpty() -> {
                     EmptyStateView(
                         icon = Icons.AutoMirrored.Filled.MenuBook,
-                        title = "Belum ada resep",
-                        subtitle = "Tambahkan resep pertamamu dari sisa bahan dapur.",
-                        actionLabel = "Tambah Resep",
+                        title = stringResource(R.string.my_resep_empty_title),
+                        subtitle = stringResource(R.string.my_resep_empty_subtitle),
+                        actionLabel = stringResource(R.string.action_add_resep),
                         onAction = onCreateClick
                     )
                 }
@@ -120,13 +123,13 @@ fun MyResepScreen(
                                         TextButton(onClick = { viewModel.submitResep(resep.id) }) {
                                             Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Ajukan")
+                                            Text(stringResource(R.string.action_submit))
                                         }
                                     }
                                     TextButton(onClick = { onEditClick(resep.id) }) {
                                         Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Edit")
+                                        Text(stringResource(R.string.action_edit))
                                     }
                                     TextButton(
                                         onClick = { pendingDelete = resep },
@@ -134,7 +137,7 @@ fun MyResepScreen(
                                     ) {
                                         Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Hapus")
+                                        Text(stringResource(R.string.action_delete))
                                     }
                                 }
                             }
@@ -150,15 +153,15 @@ fun MyResepScreen(
                 .align(androidx.compose.ui.Alignment.BottomEnd)
                 .padding(16.dp)
         ) {
-            Icon(Icons.Default.Add, contentDescription = "Tambah resep")
+            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_add_resep))
         }
     }
 
     pendingDelete?.let { target ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Hapus Resep?") },
-            text = { Text("Resep \"${target.judul}\" beserta seluruh bahannya akan dihapus permanen.") },
+            title = { Text(stringResource(R.string.dialog_delete_resep_title)) },
+            text = { Text(stringResource(R.string.dialog_delete_resep_msg, target.judul)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -167,12 +170,12 @@ fun MyResepScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Hapus")
+                    Text(stringResource(R.string.action_delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingDelete = null }) {
-                    Text("Batal")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
