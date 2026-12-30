@@ -15,12 +15,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.sisarasa.app.R
 import com.sisarasa.app.data.model.KoleksiDto
 import com.sisarasa.app.ui.components.EmptyStateView
 import com.sisarasa.app.ui.components.ErrorStateView
@@ -57,19 +59,19 @@ fun KoleksiScreen(
 
     when {
         viewModel.isLoading && viewModel.koleksiList.isEmpty() -> {
-            LoadingView("Memuat koleksi pribadi...")
+            LoadingView(stringResource(R.string.koleksi_loading))
         }
         viewModel.errorMessage != null && viewModel.koleksiList.isEmpty() -> {
             ErrorStateView(
-                message = viewModel.errorMessage ?: "Gagal memuat koleksi.",
+                message = viewModel.errorMessage ?: stringResource(R.string.koleksi_error),
                 onRetry = { viewModel.loadKoleksi() }
             )
         }
         viewModel.koleksiList.isEmpty() -> {
             EmptyStateView(
                 icon = Icons.Default.Bookmark,
-                title = "Koleksi masih kosong",
-                subtitle = "Tekan ikon bookmark pada resep di Beranda untuk menyimpannya di sini."
+                title = stringResource(R.string.koleksi_empty_title),
+                subtitle = stringResource(R.string.koleksi_empty_subtitle)
             )
         }
         else -> {
@@ -93,7 +95,7 @@ fun KoleksiScreen(
                             ) {
                                 StatusBadge(status = item.statusPublikasi)
                                 Text(
-                                    text = "oleh ${item.penulis}",
+                                    text = stringResource(R.string.label_author, item.penulis),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -120,16 +122,22 @@ fun KoleksiScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Default.Schedule, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("${item.waktuMasakMenit} mnt", style = MaterialTheme.typography.labelMedium)
+                                    Text(
+                                        stringResource(R.string.label_minutes_short, item.waktuMasakMenit),
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
                                 }
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Default.Restaurant, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.secondary)
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("${item.porsi} porsi", style = MaterialTheme.typography.labelMedium)
+                                    Text(
+                                        stringResource(R.string.label_portions, item.porsi),
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
                                 }
                             }
 
-                            if (!item.catatanPribadi.isNullOrBlank()) {
+                            item.catatanPribadi?.takeIf { it.isNotBlank() }?.let { note ->
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Surface(
                                     color = MaterialTheme.colorScheme.secondaryContainer,
@@ -137,7 +145,7 @@ fun KoleksiScreen(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
-                                        text = "Catatan pribadi: ${item.catatanPribadi}",
+                                        text = stringResource(R.string.koleksi_private_note, note),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -152,7 +160,12 @@ fun KoleksiScreen(
                                 TextButton(onClick = { editingItem = item }) {
                                     Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text(if (item.catatanPribadi.isNullOrBlank()) "Catatan" else "Edit Catatan")
+                                    Text(
+                                        stringResource(
+                                            if (item.catatanPribadi.isNullOrBlank()) R.string.action_note_add
+                                            else R.string.action_note_edit
+                                        )
+                                    )
                                 }
                                 TextButton(
                                     onClick = { deletingItem = item },
@@ -160,7 +173,7 @@ fun KoleksiScreen(
                                 ) {
                                     Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Hapus")
+                                    Text(stringResource(R.string.action_delete))
                                 }
                             }
                         }
@@ -174,13 +187,13 @@ fun KoleksiScreen(
         var catatan by remember(target.id) { mutableStateOf(target.catatanPribadi.orEmpty()) }
         AlertDialog(
             onDismissRequest = { editingItem = null },
-            title = { Text("Catatan Pribadi") },
+            title = { Text(stringResource(R.string.dialog_note_title)) },
             text = {
                 OutlinedTextField(
                     value = catatan,
                     onValueChange = { catatan = it },
-                    label = { Text("Catatan untuk \"${target.judul}\"") },
-                    placeholder = { Text("Misal: kurangi cabe, tambah kecap") },
+                    label = { Text(stringResource(R.string.dialog_note_label, target.judul)) },
+                    placeholder = { Text(stringResource(R.string.dialog_note_placeholder)) },
                     minLines = 2,
                     maxLines = 4,
                     modifier = Modifier.fillMaxWidth()
@@ -190,11 +203,13 @@ fun KoleksiScreen(
                 Button(onClick = {
                     viewModel.updateCatatan(target.id, catatan) { editingItem = null }
                 }) {
-                    Text("Simpan")
+                    Text(stringResource(R.string.action_save))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { editingItem = null }) { Text("Batal") }
+                TextButton(onClick = { editingItem = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             }
         )
     }
@@ -202,8 +217,8 @@ fun KoleksiScreen(
     deletingItem?.let { target ->
         AlertDialog(
             onDismissRequest = { deletingItem = null },
-            title = { Text("Hapus dari Koleksi?") },
-            text = { Text("Resep \"${target.judul}\" akan dihapus dari koleksi pribadimu.") },
+            title = { Text(stringResource(R.string.dialog_delete_koleksi_title)) },
+            text = { Text(stringResource(R.string.dialog_delete_koleksi_msg, target.judul)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -212,11 +227,13 @@ fun KoleksiScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Hapus")
+                    Text(stringResource(R.string.action_delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { deletingItem = null }) { Text("Batal") }
+                TextButton(onClick = { deletingItem = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             }
         )
     }
