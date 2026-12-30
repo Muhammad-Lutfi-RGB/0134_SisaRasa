@@ -1,3 +1,176 @@
 <resources>
+    <!-- Umum & Komponen Bersama -->
     <string name="app_name">SisaRasa</string>
+    <string name="app_tagline">Olah sisa bahan dapur jadi menu harian</string>
+    <string name="action_retry">Coba Lagi</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_add">Tambah</string>
+    <string name="action_back">Kembali</string>
+    <string name="action_refresh">Muat ulang</string>
+    <string name="action_submit">Ajukan</string>
+    <string name="loading_default">Memuat data...</string>
+    <string name="error_load_default">Gagal memuat data.</string>
+    <string name="cd_bookmark_recipe">Bookmark resep</string>
+    <string name="cd_toggle_password">Tampilkan password</string>
+    <string name="cd_profile">Profil</string>
+    <string name="label_author">oleh %1$s</string>
+    <string name="label_ingredients_preview">Bahan: %1$s</string>
+    <string name="label_minutes_short">%1$d mnt</string>
+    <string name="label_minutes_full">%1$d menit</string>
+    <string name="label_portions">%1$d porsi</string>
+    <string name="label_admin_note">Catatan Admin: %1$s</string>
+    <string name="label_note">Catatan: %1$s</string>
+
+    <!-- Judul TopBar -->
+    <string name="title_moderasi">Panel Moderasi</string>
+    <string name="title_my_resep">Resep Saya</string>
+    <string name="title_meal_plan">Meal Plan</string>
+    <string name="title_koleksi">Koleksi Pribadi</string>
+
+    <!-- Auth (Login & Register) -->
+    <string name="login_title">Masuk ke Akun</string>
+    <string name="label_email">Email</string>
+    <string name="label_password">Password</string>
+    <string name="action_login">Masuk</string>
+    <string name="login_to_register">Belum punya akun? Daftar sekarang</string>
+    <string name="login_demo_hint">Akun uji: budi@sisarasa.local / admin@sisarasa.local</string>
+    <string name="register_topbar">Daftar Akun</string>
+    <string name="register_title">Buat akun SisaRasa</string>
+    <string name="register_subtitle">Simpan resep, atur jadwal makan, dan bagikan kreasi ke komunitas.</string>
+    <string name="label_full_name">Nama Lengkap</string>
+    <string name="label_password_min">Password (min. 6 karakter)</string>
+    <string name="label_bio_optional">Bio Singkat (opsional)</string>
+    <string name="action_register_submit">Daftar &amp; Masuk</string>
+
+    <!-- Home -->
+    <string name="home_search_placeholder">Cari judul atau bahan sisa...</string>
+    <string name="cd_clear_search">Hapus pencarian</string>
+    <string name="home_loading">Mencari resep komunitas...</string>
+    <string name="home_empty_title">Belum ada resep cocok</string>
+    <string name="home_empty_subtitle">Coba kata kunci bahan lain atau reset pencarian.</string>
+
+    <!-- Resep Saya -->
+    <string name="filter_all">Semua</string>
+    <string name="my_resep_loading">Memuat resep milikmu...</string>
+    <string name="my_resep_empty_title">Belum ada resep</string>
+    <string name="my_resep_empty_subtitle">Tambahkan resep pertamamu dari sisa bahan dapur.</string>
+    <string name="action_add_resep">Tambah Resep</string>
+    <string name="cd_add_resep">Tambah resep</string>
+    <string name="dialog_delete_resep_title">Hapus Resep?</string>
+    <string name="dialog_delete_resep_msg">Resep \"%1$s\" beserta seluruh bahannya akan dihapus permanen.</string>
+
+    <!-- Detail Resep -->
+    <string name="detail_topbar">Detail Resep</string>
+    <string name="cd_bookmark">Bookmark</string>
+    <string name="detail_loading">Memuat detail resep...</string>
+    <string name="detail_error">Resep gagal dimuat.</string>
+    <string name="detail_moderation_note">Catatan Moderasi Admin:\n%1$s</string>
+    <string name="action_schedule">Jadwalkan</string>
+    <string name="detail_ingredients_title">Daftar Bahan (%1$d)</string>
+    <string name="cd_main_ingredient">Bahan utama</string>
+    <string name="detail_steps_title">Langkah Memasak</string>
+    <string name="dialog_delete_detail_msg">Yakin ingin menghapus \"%1$s\"?</string>
+    <string name="dialog_schedule_title">Jadwalkan ke Meal Plan</string>
+    <string name="label_date_format">Tanggal (YYYY-MM-DD)</string>
+    <string name="label_meal_time">Waktu Makan</string>
+    <string name="label_note_optional">Catatan (opsional)</string>
+
+    <!-- Form Tambah / Edit Resep -->
+    <string name="form_title_edit">Edit Resep</string>
+    <string name="form_title_add">Tambah Resep</string>
+    <string name="form_loading">Memuat data resep...</string>
+    <string name="label_recipe_title">Judul Resep</string>
+    <string name="label_recipe_desc">Deskripsi Singkat</string>
+    <string name="label_porsi_field">Porsi</string>
+    <string name="label_waktu_field">Waktu (menit)</string>
+    <string name="label_steps_field">Langkah Memasak</string>
+    <string name="form_ingredients_header">Bahan-Bahan Dinamis (%1$d)</string>
+    <string name="form_ingredient_index">Bahan #%1$d</string>
+    <string name="cd_delete_ingredient">Hapus bahan</string>
+    <string name="label_ingredient_name">Nama Bahan</string>
+    <string name="label_ingredient_amount">Jumlah</string>
+    <string name="label_ingredient_unit">Satuan</string>
+    <string name="label_mark_main_ingredient">Tandai sebagai bahan utama</string>
+    <string name="action_save_draft">Simpan Draft</string>
+    <string name="action_submit_publication">Ajukan Publikasi</string>
+
+    <!-- Koleksi Pribadi -->
+    <string name="koleksi_loading">Memuat koleksi pribadi...</string>
+    <string name="koleksi_error">Gagal memuat koleksi.</string>
+    <string name="koleksi_empty_title">Koleksi masih kosong</string>
+    <string name="koleksi_empty_subtitle">Tekan ikon bookmark pada resep di Beranda untuk menyimpannya di sini.</string>
+    <string name="koleksi_private_note">Catatan pribadi: %1$s</string>
+    <string name="action_note_add">Catatan</string>
+    <string name="action_note_edit">Edit Catatan</string>
+    <string name="dialog_note_title">Catatan Pribadi</string>
+    <string name="dialog_note_label">Catatan untuk \"%1$s\"</string>
+    <string name="dialog_note_placeholder">Misal: kurangi cabe, tambah kecap</string>
+    <string name="dialog_delete_koleksi_title">Hapus dari Koleksi?</string>
+    <string name="dialog_delete_koleksi_msg">Resep \"%1$s\" akan dihapus dari koleksi pribadimu.</string>
+
+    <!-- Meal Plan & Ekspor .txt -->
+    <string name="mealplan_from">Dari</string>
+    <string name="mealplan_to">Sampai</string>
+    <string name="date_hint">YYYY-MM-DD</string>
+    <string name="action_apply">Terapkan</string>
+    <string name="action_export_txt">Export .txt</string>
+    <string name="action_export_progress">Proses...</string>
+    <string name="action_read_txt">Baca .txt</string>
+    <string name="mealplan_loading">Memuat jadwal makan...</string>
+    <string name="mealplan_error">Gagal memuat Meal Plan.</string>
+    <string name="mealplan_empty_title">Belum ada jadwal masak</string>
+    <string name="mealplan_empty_subtitle">Tambahkan resep ke tanggal tertentu atau tekan \"Semua\" untuk melihat seluruh jadwal.</string>
+    <string name="action_add_schedule">Tambah Jadwal</string>
+    <string name="cd_add_schedule">Tambah jadwal</string>
+    <string name="dialog_mealplan_edit_title">Edit Jadwal Makan</string>
+    <string name="dialog_mealplan_add_title">Tambah Jadwal Makan</string>
+    <string name="label_resep">Resep</string>
+    <string name="placeholder_pick_resep">Pilih resep...</string>
+    <string name="chip_today">Hari Ini</string>
+    <string name="chip_tomorrow">Besok</string>
+    <string name="dialog_pick_resep_title">Pilih Resep</string>
+    <string name="dialog_pick_resep_empty">Belum ada resep yang tersedia.</string>
+    <string name="dialog_delete_mealplan_title">Hapus Jadwal Makan?</string>
+    <string name="dialog_delete_mealplan_msg">Hapus \"%1$s\" pada %2$s (%3$s)?</string>
+    <string name="action_save_to">Simpan ke...</string>
+    <string name="action_share">Bagikan</string>
+    <string name="share_subject_grocery">Daftar Belanja SisaRasa</string>
+    <string name="share_chooser_grocery">Bagikan Daftar Belanja</string>
+    <string name="msg_saf_saved">File daftar belanja berhasil disimpan ke folder pilihan.</string>
+    <string name="msg_saf_failed">Gagal menyimpan file: %1$s</string>
+
+    <!-- Moderasi Admin -->
+    <string name="stat_user">User</string>
+    <string name="stat_pending">Pending</string>
+    <string name="stat_approved">Approved</string>
+    <string name="stat_rejected">Rejected</string>
+    <string name="admin_search_placeholder">Cari judul / penulis...</string>
+    <string name="cd_reset_search">Reset</string>
+    <string name="admin_loading">Memuat antrean moderasi...</string>
+    <string name="admin_empty_title">Antrean kosong</string>
+    <string name="admin_empty_subtitle">Belum ada resep pada filter status ini.</string>
+    <string name="action_reject">Tolak</string>
+    <string name="action_approve">Setujui</string>
+    <string name="dialog_reject_title">Tolak Resep</string>
+    <string name="dialog_approve_title">Setujui Resep</string>
+    <string name="admin_default_approve_note">Layak tayang dan langkah jelas.</string>
+    <string name="label_reject_reason">Alasan penolakan (wajib)</string>
+    <string name="label_moderation_note_optional">Catatan moderasi (opsional)</string>
+
+    <!-- Profil -->
+    <string name="profile_topbar">Profil Akun</string>
+    <string name="profile_role_badge">ROLE: %1$s</string>
+    <string name="profile_edit_title">Edit Profil</string>
+    <string name="label_bio">Bio Singkat</string>
+    <string name="action_save_changes">Simpan Perubahan</string>
+    <string name="action_saving">Menyimpan...</string>
+    <string name="profile_registered_users">Pengguna Terdaftar (%1$d)</string>
+    <string name="action_logout">Keluar (Logout)</string>
+    <string name="dialog_logout_title">Keluar dari Akun?</string>
+    <string name="dialog_logout_msg">Sesi login saat ini akan dihapus dan kamu akan kembali ke halaman Masuk.</string>
+    <string name="action_confirm_logout">Keluar</string>
 </resources>
