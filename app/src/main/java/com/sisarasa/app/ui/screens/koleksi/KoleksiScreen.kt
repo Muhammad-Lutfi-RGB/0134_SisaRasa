@@ -24,6 +24,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.sisarasa.app.R
 import com.sisarasa.app.data.model.KoleksiDto
+import com.sisarasa.app.ui.components.ConfirmDeleteDialog
 import com.sisarasa.app.ui.components.EmptyStateView
 import com.sisarasa.app.ui.components.ErrorStateView
 import com.sisarasa.app.ui.components.LoadingView
@@ -215,26 +216,14 @@ fun KoleksiScreen(
     }
 
     deletingItem?.let { target ->
-        AlertDialog(
-            onDismissRequest = { deletingItem = null },
-            title = { Text(stringResource(R.string.dialog_delete_koleksi_title)) },
-            text = { Text(stringResource(R.string.dialog_delete_koleksi_msg, target.judul)) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        deletingItem = null
-                        viewModel.deleteKoleksi(target.id)
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) {
-                    Text(stringResource(R.string.action_delete))
-                }
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.dialog_delete_koleksi_title),
+            message = stringResource(R.string.dialog_delete_koleksi_msg, target.judul),
+            onConfirm = {
+                deletingItem = null
+                viewModel.deleteKoleksi(target.id)
             },
-            dismissButton = {
-                TextButton(onClick = { deletingItem = null }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            }
+            onDismiss = { deletingItem = null }
         )
     }
 }
