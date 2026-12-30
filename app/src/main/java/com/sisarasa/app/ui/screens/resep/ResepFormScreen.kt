@@ -13,9 +13,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.sisarasa.app.R
 import com.sisarasa.app.ui.components.LoadingView
 import com.sisarasa.app.ui.viewmodel.ResepFormViewModel
 
@@ -39,10 +41,19 @@ fun ResepFormScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(if (resepId > 0) "Edit Resep" else "Tambah Resep") },
+                title = {
+                    Text(
+                        stringResource(
+                            if (resepId > 0) R.string.form_title_edit else R.string.form_title_add
+                        )
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back)
+                        )
                     }
                 }
             )
@@ -50,7 +61,7 @@ fun ResepFormScreen(
     ) { padding ->
         if (viewModel.isLoading) {
             Box(modifier = Modifier.padding(padding)) {
-                LoadingView("Memuat data resep...")
+                LoadingView(stringResource(R.string.form_loading))
             }
             return@Scaffold
         }
@@ -66,14 +77,14 @@ fun ResepFormScreen(
             OutlinedTextField(
                 value = viewModel.judul,
                 onValueChange = { viewModel.judul = it; viewModel.clearError() },
-                label = { Text("Judul Resep") },
+                label = { Text(stringResource(R.string.label_recipe_title)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
                 value = viewModel.deskripsi,
                 onValueChange = { viewModel.deskripsi = it; viewModel.clearError() },
-                label = { Text("Deskripsi Singkat") },
+                label = { Text(stringResource(R.string.label_recipe_desc)) },
                 minLines = 2,
                 maxLines = 4,
                 modifier = Modifier.fillMaxWidth()
@@ -83,7 +94,7 @@ fun ResepFormScreen(
                 OutlinedTextField(
                     value = viewModel.porsi,
                     onValueChange = { viewModel.porsi = it.filter(Char::isDigit) },
-                    label = { Text("Porsi") },
+                    label = { Text(stringResource(R.string.label_porsi_field)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
@@ -91,7 +102,7 @@ fun ResepFormScreen(
                 OutlinedTextField(
                     value = viewModel.waktuMasak,
                     onValueChange = { viewModel.waktuMasak = it.filter(Char::isDigit) },
-                    label = { Text("Waktu (menit)") },
+                    label = { Text(stringResource(R.string.label_waktu_field)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
@@ -101,7 +112,7 @@ fun ResepFormScreen(
             OutlinedTextField(
                 value = viewModel.langkahMasak,
                 onValueChange = { viewModel.langkahMasak = it; viewModel.clearError() },
-                label = { Text("Langkah Memasak") },
+                label = { Text(stringResource(R.string.label_steps_field)) },
                 minLines = 4,
                 maxLines = 8,
                 modifier = Modifier.fillMaxWidth()
@@ -114,14 +125,14 @@ fun ResepFormScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Bahan-Bahan Dinamis (${viewModel.bahanRows.size})",
+                    text = stringResource(R.string.form_ingredients_header, viewModel.bahanRows.size),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
                 FilledTonalButton(onClick = { viewModel.addBahanRow() }) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Tambah")
+                    Text(stringResource(R.string.action_add))
                 }
             }
 
@@ -141,7 +152,7 @@ fun ResepFormScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Bahan #${index + 1}",
+                                    text = stringResource(R.string.form_ingredient_index, index + 1),
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -152,7 +163,7 @@ fun ResepFormScreen(
                                     ) {
                                         Icon(
                                             Icons.Default.Delete,
-                                            contentDescription = "Hapus bahan",
+                                            contentDescription = stringResource(R.string.cd_delete_ingredient),
                                             tint = MaterialTheme.colorScheme.error,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -164,7 +175,7 @@ fun ResepFormScreen(
                                 onValueChange = { value ->
                                     viewModel.updateBahanRow(row.rowId) { it.copy(namaBahan = value) }
                                 },
-                                label = { Text("Nama Bahan") },
+                                label = { Text(stringResource(R.string.label_ingredient_name)) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -174,7 +185,7 @@ fun ResepFormScreen(
                                     onValueChange = { value ->
                                         viewModel.updateBahanRow(row.rowId) { it.copy(jumlah = value) }
                                     },
-                                    label = { Text("Jumlah") },
+                                    label = { Text(stringResource(R.string.label_ingredient_amount)) },
                                     singleLine = true,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -183,7 +194,7 @@ fun ResepFormScreen(
                                     onValueChange = { value ->
                                         viewModel.updateBahanRow(row.rowId) { it.copy(satuan = value) }
                                     },
-                                    label = { Text("Satuan") },
+                                    label = { Text(stringResource(R.string.label_ingredient_unit)) },
                                     singleLine = true,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -195,7 +206,10 @@ fun ResepFormScreen(
                                         viewModel.updateBahanRow(row.rowId) { it.copy(isBahanUtama = checked) }
                                     }
                                 )
-                                Text("Tandai sebagai bahan utama", style = MaterialTheme.typography.bodySmall)
+                                Text(
+                                    stringResource(R.string.label_mark_main_ingredient),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
                             }
                         }
                     }
@@ -220,14 +234,14 @@ fun ResepFormScreen(
                     enabled = !viewModel.isSaving,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Simpan Draft")
+                    Text(stringResource(R.string.action_save_draft))
                 }
                 Button(
                     onClick = { viewModel.saveResep("PENDING") },
                     enabled = !viewModel.isSaving,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Ajukan Publikasi")
+                    Text(stringResource(R.string.action_submit_publication))
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
