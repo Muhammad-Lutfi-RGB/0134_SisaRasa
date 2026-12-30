@@ -4,11 +4,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -16,6 +16,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -24,6 +26,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.sisarasa.app.R
 import com.sisarasa.app.SisaRasaApplication
 import com.sisarasa.app.data.model.UserDto
 import com.sisarasa.app.ui.screens.admin.AdminModerasiScreen
@@ -38,7 +41,6 @@ import com.sisarasa.app.ui.screens.resep.ResepDetailScreen
 import com.sisarasa.app.ui.screens.resep.ResepFormScreen
 import com.sisarasa.app.ui.viewmodel.*
 import kotlinx.coroutines.launch
-import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun SisaRasaNavHost() {
@@ -176,18 +178,23 @@ private fun MainShellScreen(
             TopAppBar(
                 title = {
                     Text(
-                        when (selectedTab) {
-                            MainTab.HOME -> "SisaRasa"
-                            MainTab.MODERASI -> "Panel Moderasi"
-                            MainTab.MY_RESEP -> "Resep Saya"
-                            MainTab.MEAL_PLAN -> "Meal Plan"
-                            MainTab.KOLEKSI -> "Koleksi Pribadi"
-                        }
+                        stringResource(
+                            when (selectedTab) {
+                                MainTab.HOME -> R.string.app_name
+                                MainTab.MODERASI -> R.string.title_moderasi
+                                MainTab.MY_RESEP -> R.string.title_my_resep
+                                MainTab.MEAL_PLAN -> R.string.title_meal_plan
+                                MainTab.KOLEKSI -> R.string.title_koleksi
+                            }
+                        )
                     )
                 },
                 actions = {
                     IconButton(onClick = onProfileClick) {
-                        Icon(Icons.Default.Person, contentDescription = "Profil")
+                        Icon(
+                            Icons.Default.Person,
+                            contentDescription = stringResource(R.string.cd_profile)
+                        )
                     }
                 }
             )
@@ -199,7 +206,13 @@ private fun MainShellScreen(
                         selected = selectedTab == tab,
                         onClick = { selectedTab = tab },
                         icon = { Icon(tabIcon(tab), contentDescription = tab.label) },
-                        label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        label = {
+                            Text(
+                                text = tab.label,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     )
                 }
             }
