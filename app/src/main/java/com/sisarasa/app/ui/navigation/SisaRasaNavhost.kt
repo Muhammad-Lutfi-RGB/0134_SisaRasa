@@ -260,7 +260,7 @@ private fun MainShellScreen(
 private fun tabIcon(tab: MainTab): ImageVector = when (tab) {
     MainTab.HOME -> Icons.Default.Home
     MainTab.MODERASI -> Icons.Default.AdminPanelSettings
-    MainTab.MY_RESEP -> Icons.Default.MenuBook
+    MainTab.MY_RESEP -> Icons.AutoMirrored.Filled.MenuBook
     MainTab.MEAL_PLAN -> Icons.Default.CalendarMonth
     MainTab.KOLEKSI -> Icons.Default.Bookmark
 }
