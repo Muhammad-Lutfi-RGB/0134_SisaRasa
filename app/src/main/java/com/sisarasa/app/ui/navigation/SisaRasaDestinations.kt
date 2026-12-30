@@ -15,7 +15,7 @@ object Routes {
 enum class MainTab(val route: String, val label: String) {
     HOME("tab_home", "Beranda"),
     MODERASI("tab_moderasi", "Moderasi"),
-    MY_RESEP("tab_my_resep", "Resep Saya"),
+    MY_RESEP("tab_my_resep", "Resep"),
     MEAL_PLAN("tab_meal_plan", "Meal Plan"),
     KOLEKSI("tab_koleksi", "Koleksi")
 }
