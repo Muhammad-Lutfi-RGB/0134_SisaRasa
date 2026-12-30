@@ -27,12 +27,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.sisarasa.app.R
 import com.sisarasa.app.data.model.MealPlanDto
 import com.sisarasa.app.ui.components.EmptyStateView
 import com.sisarasa.app.ui.components.ErrorStateView
@@ -58,9 +60,9 @@ fun MealPlanScreen(
                 context.contentResolver.openOutputStream(uri)?.use { out ->
                     out.write(viewModel.previewText.toByteArray(Charsets.UTF_8))
                 }
-                viewModel.setInfo("File daftar belanja berhasil disimpan ke folder pilihan.")
+                viewModel.setInfo(context.getString(R.string.msg_saf_saved))
             } catch (e: Exception) {
-                viewModel.setInfo("Gagal menyimpan file: ${e.localizedMessage}")
+                viewModel.setInfo(context.getString(R.string.msg_saf_failed, e.localizedMessage.orEmpty()))
             }
         }
     }
@@ -85,7 +87,6 @@ fun MealPlanScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Panel filter rentang tanggal + Export & Baca .txt
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -101,16 +102,16 @@ fun MealPlanScreen(
                         OutlinedTextField(
                             value = viewModel.startDate,
                             onValueChange = { viewModel.onStartDateChange(it) },
-                            label = { Text("Dari") },
-                            placeholder = { Text("YYYY-MM-DD") },
+                            label = { Text(stringResource(R.string.mealplan_from)) },
+                            placeholder = { Text(stringResource(R.string.date_hint)) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
                         OutlinedTextField(
                             value = viewModel.endDate,
                             onValueChange = { viewModel.onEndDateChange(it) },
-                            label = { Text("Sampai") },
-                            placeholder = { Text("YYYY-MM-DD") },
+                            label = { Text(stringResource(R.string.mealplan_to)) },
+                            placeholder = { Text(stringResource(R.string.date_hint)) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
@@ -120,13 +121,13 @@ fun MealPlanScreen(
                             onClick = { viewModel.loadMealPlans() },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Terapkan")
+                            Text(stringResource(R.string.action_apply))
                         }
                         OutlinedButton(
                             onClick = { viewModel.clearDateFilter() },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Semua")
+                            Text(stringResource(R.string.filter_all))
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -137,7 +138,12 @@ fun MealPlanScreen(
                         ) {
                             Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(if (viewModel.isExporting) "Proses..." else "Export .txt")
+                            Text(
+                                stringResource(
+                                    if (viewModel.isExporting) R.string.action_export_progress
+                                    else R.string.action_export_txt
+                                )
+                            )
                         }
                         OutlinedButton(
                             onClick = { viewModel.readSavedLocalTxt(context) },
@@ -145,7 +151,7 @@ fun MealPlanScreen(
                         ) {
                             Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Baca .txt")
+                            Text(stringResource(R.string.action_read_txt))
                         }
                     }
                 }
@@ -153,20 +159,20 @@ fun MealPlanScreen(
 
             when {
                 viewModel.isLoading && viewModel.mealPlans.isEmpty() -> {
-                    LoadingView("Memuat jadwal makan...")
+                    LoadingView(stringResource(R.string.mealplan_loading))
                 }
                 viewModel.errorMessage != null && viewModel.mealPlans.isEmpty() -> {
                     ErrorStateView(
-                        message = viewModel.errorMessage ?: "Gagal memuat Meal Plan.",
+                        message = viewModel.errorMessage ?: stringResource(R.string.mealplan_error),
                         onRetry = { viewModel.loadMealPlans() }
                     )
                 }
                 viewModel.mealPlans.isEmpty() -> {
                     EmptyStateView(
                         icon = Icons.Default.CalendarMonth,
-                        title = "Belum ada jadwal masak",
-                        subtitle = "Tambahkan resep ke tanggal tertentu atau tekan \"Semua\" untuk melihat seluruh jadwal.",
-                        actionLabel = "Tambah Jadwal",
+                        title = stringResource(R.string.mealplan_empty_title),
+                        subtitle = stringResource(R.string.mealplan_empty_subtitle),
+                        actionLabel = stringResource(R.string.action_add_schedule),
                         onAction = {
                             editingPlan = null
                             showFormDialog = true
@@ -222,18 +228,24 @@ fun MealPlanScreen(
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Icon(Icons.Default.Schedule, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("${plan.waktuMasakMenit} mnt", style = MaterialTheme.typography.labelMedium)
+                                            Text(
+                                                stringResource(R.string.label_minutes_short, plan.waktuMasakMenit),
+                                                style = MaterialTheme.typography.labelMedium
+                                            )
                                         }
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Icon(Icons.Default.Restaurant, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.secondary)
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("${plan.porsi} porsi", style = MaterialTheme.typography.labelMedium)
+                                            Text(
+                                                stringResource(R.string.label_portions, plan.porsi),
+                                                style = MaterialTheme.typography.labelMedium
+                                            )
                                         }
                                     }
-                                    if (!plan.catatan.isNullOrBlank()) {
+                                    plan.catatan?.takeIf { it.isNotBlank() }?.let { note ->
                                         Spacer(modifier = Modifier.height(6.dp))
                                         Text(
-                                            text = "Catatan: ${plan.catatan}",
+                                            text = stringResource(R.string.label_note, note),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -248,7 +260,7 @@ fun MealPlanScreen(
                                         }) {
                                             Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Edit")
+                                            Text(stringResource(R.string.action_edit))
                                         }
                                         TextButton(
                                             onClick = { deletingPlan = plan },
@@ -256,7 +268,7 @@ fun MealPlanScreen(
                                         ) {
                                             Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Hapus")
+                                            Text(stringResource(R.string.action_delete))
                                         }
                                     }
                                 }
@@ -276,11 +288,10 @@ fun MealPlanScreen(
                 .align(Alignment.BottomEnd)
                 .padding(16.dp)
         ) {
-            Icon(Icons.Default.Add, contentDescription = "Tambah jadwal")
+            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_add_schedule))
         }
     }
 
-    // Dialog Tambah / Edit Meal Plan
     if (showFormDialog) {
         var selectedResepId by remember(editingPlan) {
             mutableIntStateOf(editingPlan?.resepId ?: viewModel.availableResep.firstOrNull()?.id ?: -1)
@@ -298,11 +309,18 @@ fun MealPlanScreen(
 
         val selectedResepLabel = viewModel.availableResep.find { it.id == selectedResepId }?.judul
             ?: editingPlan?.judulResep
-            ?: "Pilih resep..."
+            ?: stringResource(R.string.placeholder_pick_resep)
 
         AlertDialog(
             onDismissRequest = { showFormDialog = false },
-            title = { Text(if (editingPlan != null) "Edit Jadwal Makan" else "Tambah Jadwal Makan") },
+            title = {
+                Text(
+                    stringResource(
+                        if (editingPlan != null) R.string.dialog_mealplan_edit_title
+                        else R.string.dialog_mealplan_add_title
+                    )
+                )
+            },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedCard(
@@ -310,22 +328,32 @@ fun MealPlanScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
-                            Text("Resep", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            Text(
+                                stringResource(R.string.label_resep),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                             Text(selectedResepLabel, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     OutlinedTextField(
                         value = tanggal,
                         onValueChange = { tanggal = it },
-                        label = { Text("Tanggal (YYYY-MM-DD)") },
+                        label = { Text(stringResource(R.string.label_date_format)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AssistChip(onClick = { tanggal = viewModel.dateOffset(0) }, label = { Text("Hari Ini") })
-                        AssistChip(onClick = { tanggal = viewModel.dateOffset(1) }, label = { Text("Besok") })
+                        AssistChip(
+                            onClick = { tanggal = viewModel.dateOffset(0) },
+                            label = { Text(stringResource(R.string.chip_today)) }
+                        )
+                        AssistChip(
+                            onClick = { tanggal = viewModel.dateOffset(1) },
+                            label = { Text(stringResource(R.string.chip_tomorrow)) }
+                        )
                     }
-                    Text("Waktu Makan", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.label_meal_time), style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf("Pagi", "Siang", "Malam").forEach { slot ->
                             FilterChip(
@@ -338,7 +366,7 @@ fun MealPlanScreen(
                     OutlinedTextField(
                         value = catatan,
                         onValueChange = { catatan = it },
-                        label = { Text("Catatan (opsional)") },
+                        label = { Text(stringResource(R.string.label_note_optional)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -356,21 +384,23 @@ fun MealPlanScreen(
                         showFormDialog = false
                     }
                 }) {
-                    Text("Simpan")
+                    Text(stringResource(R.string.action_save))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showFormDialog = false }) { Text("Batal") }
+                TextButton(onClick = { showFormDialog = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             }
         )
 
         if (showResepPicker) {
             AlertDialog(
                 onDismissRequest = { showResepPicker = false },
-                title = { Text("Pilih Resep") },
+                title = { Text(stringResource(R.string.dialog_pick_resep_title)) },
                 text = {
                     if (viewModel.availableResep.isEmpty()) {
-                        Text("Belum ada resep yang tersedia.")
+                        Text(stringResource(R.string.dialog_pick_resep_empty))
                     } else {
                         LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
                             items(viewModel.availableResep, key = { it.id }) { resep ->
@@ -385,7 +415,9 @@ fun MealPlanScreen(
                                 ) {
                                     Text(resep.judul, fontWeight = FontWeight.SemiBold)
                                     Text(
-                                        text = "${resep.statusPublikasi} • ${resep.waktuMasakMenit} mnt • ${resep.porsi} porsi",
+                                        text = "${resep.statusPublikasi} • ${
+                                            stringResource(R.string.label_minutes_short, resep.waktuMasakMenit)
+                                        } • ${stringResource(R.string.label_portions, resep.porsi)}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -396,18 +428,28 @@ fun MealPlanScreen(
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { showResepPicker = false }) { Text("Tutup") }
+                    TextButton(onClick = { showResepPicker = false }) {
+                        Text(stringResource(R.string.action_close))
+                    }
                 }
             )
         }
     }
 
-    // Dialog Konfirmasi Hapus
     deletingPlan?.let { target ->
         AlertDialog(
             onDismissRequest = { deletingPlan = null },
-            title = { Text("Hapus Jadwal Makan?") },
-            text = { Text("Hapus \"${target.judulResep}\" pada ${target.tanggalMasak} (${target.waktuMakan})?") },
+            title = { Text(stringResource(R.string.dialog_delete_mealplan_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.dialog_delete_mealplan_msg,
+                        target.judulResep,
+                        target.tanggalMasak,
+                        target.waktuMakan
+                    )
+                )
+            },
             confirmButton = {
                 Button(
                     onClick = {
@@ -416,16 +458,17 @@ fun MealPlanScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Hapus")
+                    Text(stringResource(R.string.action_delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { deletingPlan = null }) { Text("Batal") }
+                TextButton(onClick = { deletingPlan = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             }
         )
     }
 
-    // Dialog Preview & Simpan/Bagikan File .txt
     viewModel.previewTitle?.let { title ->
         AlertDialog(
             onDismissRequest = { viewModel.closePreview() },
@@ -461,29 +504,31 @@ fun MealPlanScreen(
                         ) {
                             Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Simpan ke...")
+                            Text(stringResource(R.string.action_save_to))
                         }
                         OutlinedButton(
                             onClick = {
                                 val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_SUBJECT, "Daftar Belanja SisaRasa")
+                                    putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.share_subject_grocery))
                                     putExtra(Intent.EXTRA_TEXT, viewModel.previewText)
                                 }
-                                context.startActivity(Intent.createChooser(sendIntent, "Bagikan Daftar Belanja"))
+                                context.startActivity(
+                                    Intent.createChooser(sendIntent, context.getString(R.string.share_chooser_grocery))
+                                )
                             },
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Bagikan")
+                            Text(stringResource(R.string.action_share))
                         }
                     }
                 }
             },
             confirmButton = {
                 Button(onClick = { viewModel.closePreview() }) {
-                    Text("Tutup")
+                    Text(stringResource(R.string.action_close))
                 }
             }
         )
