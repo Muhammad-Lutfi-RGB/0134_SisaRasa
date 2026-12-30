@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -35,14 +36,17 @@ fun StatusBadge(status: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         color = bg,
-        shape = RoundedCornerShape(8.dp)
+        shape = RoundedCornerShape(dimensionResource(R.dimen.chip_corner_radius))
     ) {
         Text(
             text = label,
             color = fg,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+            modifier = Modifier.padding(
+                horizontal = dimensionResource(R.dimen.padding_small),
+                vertical = dimensionResource(R.dimen.padding_xs)
+            )
         )
     }
 }
@@ -55,7 +59,7 @@ fun LoadingView(message: String? = null) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
             Text(
                 text = message ?: stringResource(R.string.loading_default),
                 style = MaterialTheme.typography.bodyMedium,
@@ -70,7 +74,7 @@ fun ErrorStateView(message: String, onRetry: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .padding(dimensionResource(R.dimen.padding_large)),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -78,16 +82,16 @@ fun ErrorStateView(message: String, onRetry: () -> Unit) {
                 imageVector = Icons.Default.ErrorOutline,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(48.dp)
+                modifier = Modifier.size(dimensionResource(R.dimen.icon_size_large))
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_large)))
             Button(onClick = onRetry) {
                 Text(stringResource(R.string.action_retry))
             }
@@ -106,7 +110,7 @@ fun EmptyStateView(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(28.dp),
+            .padding(dimensionResource(R.dimen.padding_xl)),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -114,9 +118,9 @@ fun EmptyStateView(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
-                modifier = Modifier.size(56.dp)
+                modifier = Modifier.size(dimensionResource(R.dimen.icon_size_empty))
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
@@ -131,7 +135,7 @@ fun EmptyStateView(
                 textAlign = TextAlign.Center
             )
             if (actionLabel != null && onAction != null) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_large)))
                 Button(onClick = onAction) {
                     Text(actionLabel)
                 }
@@ -158,12 +162,12 @@ fun ResepCard(
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.card_corner_radius)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium))) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
@@ -210,10 +214,10 @@ fun ResepCard(
             )
 
             if (previewBahan.isNotBlank()) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(8.dp)
+                    shape = RoundedCornerShape(dimensionResource(R.dimen.chip_corner_radius))
                 ) {
                     Text(
                         text = stringResource(R.string.label_ingredients_preview, previewBahan),
@@ -221,7 +225,10 @@ fun ResepCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(
+                            horizontal = dimensionResource(R.dimen.padding_small),
+                            vertical = dimensionResource(R.dimen.padding_xs)
+                        )
                     )
                 }
             }
@@ -229,16 +236,16 @@ fun ResepCard(
             Spacer(modifier = Modifier.height(10.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_large))
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.Schedule,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(dimensionResource(R.dimen.icon_size_small)),
                         tint = MaterialTheme.colorScheme.primary
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_xs)))
                     Text(
                         text = stringResource(R.string.label_minutes_short, resep.waktuMasakMenit),
                         style = MaterialTheme.typography.labelMedium
@@ -248,10 +255,10 @@ fun ResepCard(
                     Icon(
                         imageVector = Icons.Default.Restaurant,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(dimensionResource(R.dimen.icon_size_small)),
                         tint = MaterialTheme.colorScheme.secondary
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.padding_xs)))
                     Text(
                         text = stringResource(R.string.label_portions, resep.porsi),
                         style = MaterialTheme.typography.labelMedium
@@ -264,7 +271,7 @@ fun ResepCard(
                     Spacer(modifier = Modifier.height(10.dp))
                     Surface(
                         color = if (resep.statusPublikasi == "REJECTED") DangerContainer else HerbGreenContainer,
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.chip_corner_radius)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
