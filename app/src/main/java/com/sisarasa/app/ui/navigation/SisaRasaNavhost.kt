@@ -13,11 +13,9 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -28,9 +26,13 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.sisarasa.app.SisaRasaApplication
 import com.sisarasa.app.data.model.UserDto
+import com.sisarasa.app.ui.screens.admin.AdminModerasiScreen
 import com.sisarasa.app.ui.screens.auth.LoginScreen
 import com.sisarasa.app.ui.screens.auth.RegisterScreen
 import com.sisarasa.app.ui.screens.home.HomeScreen
+import com.sisarasa.app.ui.screens.koleksi.KoleksiScreen
+import com.sisarasa.app.ui.screens.mealplan.MealPlanScreen
+import com.sisarasa.app.ui.screens.profile.ProfileScreen
 import com.sisarasa.app.ui.screens.resep.MyResepScreen
 import com.sisarasa.app.ui.screens.resep.ResepDetailScreen
 import com.sisarasa.app.ui.screens.resep.ResepFormScreen
@@ -127,11 +129,10 @@ fun SisaRasaNavHost() {
         }
 
         composable(Routes.PROFILE) {
-            PlaceholderScreen(
-                title = "Profil (Tahap 3)",
-                subtitle = "Login sebagai: ${currentUser?.nama ?: "-"} (${currentUser?.role ?: "-"})",
-                actionLabel = "Logout",
-                onAction = { app.container.repository.logout() }
+            val vm: ProfileViewModel = viewModel(factory = PenyediaViewModel.Factory)
+            ProfileScreen(
+                viewModel = vm,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
     }
@@ -217,6 +218,14 @@ private fun MainShellScreen(
                         onShowSnackbar = showSnackbar
                     )
                 }
+                MainTab.MODERASI -> {
+                    val vm: AdminViewModel = viewModel(factory = PenyediaViewModel.Factory)
+                    AdminModerasiScreen(
+                        viewModel = vm,
+                        onResepClick = onResepClick,
+                        onShowSnackbar = showSnackbar
+                    )
+                }
                 MainTab.MY_RESEP -> {
                     val vm: MyResepViewModel = viewModel(factory = PenyediaViewModel.Factory)
                     MyResepScreen(
@@ -227,9 +236,22 @@ private fun MainShellScreen(
                         onShowSnackbar = showSnackbar
                     )
                 }
-                MainTab.MODERASI -> PlaceholderScreen("Panel Moderasi Admin", "Akan diisi di Tahap 3.")
-                MainTab.MEAL_PLAN -> PlaceholderScreen("Meal Plan & Grocery .txt", "Akan diisi di Tahap 3.")
-                MainTab.KOLEKSI -> PlaceholderScreen("Koleksi Pribadi", "Akan diisi di Tahap 3.")
+                MainTab.MEAL_PLAN -> {
+                    val vm: MealPlanViewModel = viewModel(factory = PenyediaViewModel.Factory)
+                    MealPlanScreen(
+                        viewModel = vm,
+                        onResepClick = onResepClick,
+                        onShowSnackbar = showSnackbar
+                    )
+                }
+                MainTab.KOLEKSI -> {
+                    val vm: KoleksiViewModel = viewModel(factory = PenyediaViewModel.Factory)
+                    KoleksiScreen(
+                        viewModel = vm,
+                        onResepClick = onResepClick,
+                        onShowSnackbar = showSnackbar
+                    )
+                }
             }
         }
     }
@@ -241,24 +263,4 @@ private fun tabIcon(tab: MainTab): ImageVector = when (tab) {
     MainTab.MY_RESEP -> Icons.Default.MenuBook
     MainTab.MEAL_PLAN -> Icons.Default.CalendarMonth
     MainTab.KOLEKSI -> Icons.Default.Bookmark
-}
-
-@Composable
-private fun PlaceholderScreen(
-    title: String,
-    subtitle: String,
-    actionLabel: String? = null,
-    onAction: (() -> Unit)? = null
-) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(title, style = MaterialTheme.typography.titleLarge)
-            androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 6.dp))
-            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (actionLabel != null && onAction != null) {
-                androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(top = 14.dp))
-                Button(onClick = onAction) { Text(actionLabel) }
-            }
-        }
-    }
 }
