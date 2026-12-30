@@ -21,6 +21,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.sisarasa.app.R
 import com.sisarasa.app.data.model.ResepDto
+import com.sisarasa.app.ui.components.ConfirmDeleteDialog
 import com.sisarasa.app.ui.components.EmptyStateView
 import com.sisarasa.app.ui.components.ErrorStateView
 import com.sisarasa.app.ui.components.LoadingView
@@ -158,26 +159,14 @@ fun MyResepScreen(
     }
 
     pendingDelete?.let { target ->
-        AlertDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = { Text(stringResource(R.string.dialog_delete_resep_title)) },
-            text = { Text(stringResource(R.string.dialog_delete_resep_msg, target.judul)) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        pendingDelete = null
-                        viewModel.deleteResep(target.id)
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) {
-                    Text(stringResource(R.string.action_delete))
-                }
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.dialog_delete_resep_title),
+            message = stringResource(R.string.dialog_delete_resep_msg, target.judul),
+            onConfirm = {
+                pendingDelete = null
+                viewModel.deleteResep(target.id)
             },
-            dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            }
+            onDismiss = { pendingDelete = null }
         )
     }
 }
