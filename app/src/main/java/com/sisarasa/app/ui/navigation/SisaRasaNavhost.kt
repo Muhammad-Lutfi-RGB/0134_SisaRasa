@@ -38,6 +38,7 @@ import com.sisarasa.app.ui.screens.resep.ResepDetailScreen
 import com.sisarasa.app.ui.screens.resep.ResepFormScreen
 import com.sisarasa.app.ui.viewmodel.*
 import kotlinx.coroutines.launch
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun SisaRasaNavHost() {
@@ -198,7 +199,7 @@ private fun MainShellScreen(
                         selected = selectedTab == tab,
                         onClick = { selectedTab = tab },
                         icon = { Icon(tabIcon(tab), contentDescription = tab.label) },
-                        label = { Text(tab.label) }
+                        label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     )
                 }
             }
