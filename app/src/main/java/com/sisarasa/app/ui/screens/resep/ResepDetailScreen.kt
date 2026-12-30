@@ -27,6 +27,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.sisarasa.app.R
 import com.sisarasa.app.data.model.UserDto
+import com.sisarasa.app.ui.components.ConfirmDeleteDialog
 import com.sisarasa.app.ui.components.ErrorStateView
 import com.sisarasa.app.ui.components.LoadingView
 import com.sisarasa.app.ui.components.StatusBadge
@@ -283,26 +284,14 @@ fun ResepDetailScreen(
     }
 
     if (showDeleteDialog && resep != null) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text(stringResource(R.string.dialog_delete_resep_title)) },
-            text = { Text(stringResource(R.string.dialog_delete_detail_msg, resep.judul)) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showDeleteDialog = false
-                        viewModel.deleteCurrentResep()
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) {
-                    Text(stringResource(R.string.action_delete))
-                }
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.dialog_delete_resep_title),
+            message = stringResource(R.string.dialog_delete_detail_msg, resep.judul),
+            onConfirm = {
+                showDeleteDialog = false
+                viewModel.deleteCurrentResep()
             },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            }
+            onDismiss = { showDeleteDialog = false }
         )
     }
 
