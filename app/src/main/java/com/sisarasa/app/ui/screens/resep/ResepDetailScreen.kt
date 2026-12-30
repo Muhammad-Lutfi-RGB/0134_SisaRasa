@@ -19,11 +19,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.sisarasa.app.R
 import com.sisarasa.app.data.model.UserDto
 import com.sisarasa.app.ui.components.ErrorStateView
 import com.sisarasa.app.ui.components.LoadingView
@@ -75,10 +77,13 @@ fun ResepDetailScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("Detail Resep") },
+                title = { Text(stringResource(R.string.detail_topbar)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back)
+                        )
                     }
                 },
                 actions = {
@@ -86,16 +91,20 @@ fun ResepDetailScreen(
                         IconButton(onClick = { viewModel.toggleBookmark() }, enabled = !viewModel.isProcessing) {
                             Icon(
                                 imageVector = if (resep.isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                                contentDescription = "Bookmark",
+                                contentDescription = stringResource(R.string.cd_bookmark),
                                 tint = if (resep.isBookmarked) WarmAmber else MaterialTheme.colorScheme.onSurface
                             )
                         }
                         if (isOwner || isAdmin) {
                             IconButton(onClick = { onEditClick(resep.id) }) {
-                                Icon(Icons.Default.Edit, contentDescription = "Edit")
+                                Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.action_edit))
                             }
                             IconButton(onClick = { showDeleteDialog = true }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.error)
+                                Icon(
+                                    Icons.Default.Delete,
+                                    contentDescription = stringResource(R.string.action_delete),
+                                    tint = MaterialTheme.colorScheme.error
+                                )
                             }
                         }
                     }
@@ -109,9 +118,9 @@ fun ResepDetailScreen(
                 .padding(padding)
         ) {
             when {
-                viewModel.isLoading && resep == null -> LoadingView("Memuat detail resep...")
+                viewModel.isLoading && resep == null -> LoadingView(stringResource(R.string.detail_loading))
                 viewModel.errorMessage != null && resep == null -> ErrorStateView(
-                    message = viewModel.errorMessage ?: "Resep gagal dimuat.",
+                    message = viewModel.errorMessage ?: stringResource(R.string.detail_error),
                     onRetry = { viewModel.loadDetail(resepId) }
                 )
                 resep != null -> {
@@ -127,9 +136,9 @@ fun ResepDetailScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             StatusBadge(resep.statusPublikasi)
-                            if (!resep.penulis.isNullOrBlank()) {
+                            resep.penulis?.takeIf { it.isNotBlank() }?.let { penulis ->
                                 Text(
-                                    text = "oleh ${resep.penulis}",
+                                    text = stringResource(R.string.label_author, penulis),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -150,24 +159,24 @@ fun ResepDetailScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             AssistChip(
                                 onClick = {},
-                                label = { Text("${resep.waktuMasakMenit} menit") },
+                                label = { Text(stringResource(R.string.label_minutes_full, resep.waktuMasakMenit)) },
                                 leadingIcon = { Icon(Icons.Default.Schedule, null, modifier = Modifier.size(18.dp)) }
                             )
                             AssistChip(
                                 onClick = {},
-                                label = { Text("${resep.porsi} porsi") },
+                                label = { Text(stringResource(R.string.label_portions, resep.porsi)) },
                                 leadingIcon = { Icon(Icons.Default.Restaurant, null, modifier = Modifier.size(18.dp)) }
                             )
                         }
 
-                        if (!resep.catatanModerasi.isNullOrBlank()) {
+                        resep.catatanModerasi?.takeIf { it.isNotBlank() }?.let { note ->
                             Surface(
                                 color = if (resep.statusPublikasi == "REJECTED") DangerContainer else HerbGreenContainer,
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "Catatan Moderasi Admin:\n${resep.catatanModerasi}",
+                                    text = stringResource(R.string.detail_moderation_note, note),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = if (resep.statusPublikasi == "REJECTED") DangerRed else HerbGreenDark,
                                     modifier = Modifier.padding(12.dp)
@@ -175,7 +184,6 @@ fun ResepDetailScreen(
                             }
                         }
 
-                        // Aksi cepat
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -186,7 +194,7 @@ fun ResepDetailScreen(
                             ) {
                                 Icon(Icons.Default.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Jadwalkan")
+                                Text(stringResource(R.string.action_schedule))
                             }
                             if (isOwner && (resep.statusPublikasi == "PRIVATE" || resep.statusPublikasi == "REJECTED")) {
                                 FilledTonalButton(
@@ -196,12 +204,11 @@ fun ResepDetailScreen(
                                 ) {
                                     Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Ajukan")
+                                    Text(stringResource(R.string.action_submit))
                                 }
                             }
                         }
 
-                        // Bahan-bahan
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
@@ -212,7 +219,7 @@ fun ResepDetailScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = "Daftar Bahan (${resep.bahan.size})",
+                                    text = stringResource(R.string.detail_ingredients_title, resep.bahan.size),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -229,7 +236,7 @@ fun ResepDetailScreen(
                                             if (b.isBahanUtama) {
                                                 Icon(
                                                     imageVector = Icons.Default.Star,
-                                                    contentDescription = "Bahan utama",
+                                                    contentDescription = stringResource(R.string.cd_main_ingredient),
                                                     tint = WarmAmber,
                                                     modifier = Modifier.size(16.dp)
                                                 )
@@ -249,7 +256,6 @@ fun ResepDetailScreen(
                             }
                         }
 
-                        // Langkah memasak
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
@@ -260,7 +266,7 @@ fun ResepDetailScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = "Langkah Memasak",
+                                    text = stringResource(R.string.detail_steps_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -279,8 +285,8 @@ fun ResepDetailScreen(
     if (showDeleteDialog && resep != null) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Hapus Resep?") },
-            text = { Text("Yakin ingin menghapus \"${resep.judul}\"?") },
+            title = { Text(stringResource(R.string.dialog_delete_resep_title)) },
+            text = { Text(stringResource(R.string.dialog_delete_detail_msg, resep.judul)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -289,11 +295,13 @@ fun ResepDetailScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Hapus")
+                    Text(stringResource(R.string.action_delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) { Text("Batal") }
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             }
         )
     }
@@ -305,17 +313,17 @@ fun ResepDetailScreen(
 
         AlertDialog(
             onDismissRequest = { showMealPlanDialog = false },
-            title = { Text("Jadwalkan ke Meal Plan") },
+            title = { Text(stringResource(R.string.dialog_schedule_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = tanggal,
                         onValueChange = { tanggal = it },
-                        label = { Text("Tanggal (YYYY-MM-DD)") },
+                        label = { Text(stringResource(R.string.label_date_format)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Text("Waktu Makan", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.label_meal_time), style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("Pagi", "Siang", "Malam").forEach { slot ->
                             FilterChip(
@@ -328,7 +336,7 @@ fun ResepDetailScreen(
                     OutlinedTextField(
                         value = catatan,
                         onValueChange = { catatan = it },
-                        label = { Text("Catatan (opsional)") },
+                        label = { Text(stringResource(R.string.label_note_optional)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -343,11 +351,13 @@ fun ResepDetailScreen(
                     },
                     enabled = !viewModel.isProcessing
                 ) {
-                    Text("Simpan")
+                    Text(stringResource(R.string.action_save))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showMealPlanDialog = false }) { Text("Batal") }
+                TextButton(onClick = { showMealPlanDialog = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             }
         )
     }
